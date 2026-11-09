@@ -1,0 +1,97 @@
+# Model Runs
+
+One row per training run. Add a row every time you train. All runs are YOLO
+detection (Ultralytics) with 3 classes: elk, deer, bear.
+
+| Run folder (`runs/detect/`) | Version | Dataset | Base model | imgsz | Epochs | Batch | mAP50 (val) | Notes |
+|---|---|---|---|---|---|---|---|---|
+| `train-2` | early test | unknown (see below) | yolo26n.pt | 640 | 50 | 16 | 0.964 | Same settings as train-3. Trained before `datasets/trailcam` was last rebuilt, so the dataset can't be confirmed. Not comparable to v2. |
+| `train-3` | **v1** | `datasets/trailcam` (189 train / 49 val) | yolo26n.pt | 640 | 50 | 16 | 0.915 | Built from `exportv1.json`. Not comparable to v2: different val set. |
+| `trailcam_v2_1280` | **v2** | `datasets/trailcam_v2` (669 train / 51 val, site split) | yolo26n.pt | 1280 | 100 | 8 | 0.894 | Built from `export_v2.json` by `build_dataset.py`. Val = held-out sites S1, S2A, S2C, MigrationSep16toOct32025. Only `weights/best.pt` and a few images were kept (no `results.csv`); the mAP50 comes from the commit message. |
+| `v3_herds_empties_n_1280` | **v3** | `datasets/trailcam_v3` (701 train / 62 val, site split) | yolo26n.pt | 1280 | 100 | 8 | 0.868 | Same settings as v2; only the data changed. **Adds herd photos and more empty photos** (see "What changed in v3" below). Trained in Colab with `train_v3_colab.ipynb` (saved with its output). On the same v3 val set, v2 also scores 0.868 mAP50, so it's a tie on mAP50; v3 is better on mAP50-95 (0.567 vs 0.514) and precision (0.899 vs 0.826), and v2 is better on recall (0.816 vs 0.775). See "v2 vs v3" below. |
+
+Other folders in `runs/detect/` that are **not** training runs:
+
+- `compare_1280`: a `yolo detect val` run (charts only, no weights).
+- `v2_on_v3_val`: v2 scored on the v3 val set in Colab (charts only). Its numbers weren't saved in Colab, so they were re-run on the Mac; see "v2 vs v3" below.
+
+## Datasets
+
+| Dataset | Built from | Train | Val | Empty (background) photos | Split |
+|---|---|---|---|---|---|
+| `datasets/trailcam` | `exportv1.json` | 189 | 49 | not checked | unknown |
+| `datasets/trailcam_v2` | `export_v2.json` | 669 | 51 | 10 train, 2 val | by camera site |
+| `datasets/trailcam_v3` | `exportV3.json` | 701 | 62 | 20 train, 9 val | by camera site (same val sites as v2) |
+
+Build any dataset with `python build_dataset.py EXPORT_JSON DATASET_FOLDER`,
+e.g. `python build_dataset.py exportV3.json datasets/trailcam_v3`. It also
+writes the matching yaml (`datasets/trailcam_v3.yaml`).
+
+### What changed in v3
+
+v3 is everything in v2 plus 43 new photos. No photos were removed.
+
+- **Herd photos (26 new).** Photos of elk and deer in groups, with 2 to 5
+  animals per photo (59 elk boxes, 22 deer boxes). All 26 have boxes that
+  overlap. They teach the model to find each animal separately when
+  animals stand in front of each other. Most come from
+  `CastleOct3toDec152025`. 4 are in the val set (`MigrationSep16toOct32025`).
+- **Empty photos (17 new).** Photos with no animals: snow, vegetation, a moving
+  branch, moths, a butterfly, a moved camera, a chipmunk and a skunk (not
+  classes we detect). They teach the model to avoid false detections on
+  false triggers. Empties went from 12 to 29 (20 train, 9 val).
+
+Because 11 of the new photos fall in held-out val sites, the v3 val set is
+different from v2's. That's why v2 is re-scored on the v3 val set.
+
+`Empty Photos.json` was an in-between export (v2 + 16 of the empties). Everything
+in it is in `exportV3.json`, so it was never trained on its own.
+
+## v2 vs v3
+
+Both models scored on the same 62 v3 val photos (68 animals), imgsz 1280:
+
+| Model | Precision | Recall | mAP50 | mAP50-95 | Elk mAP50 | Deer mAP50 | Bear mAP50 |
+|---|---|---|---|---|---|---|---|
+| v2 | 0.826 | **0.816** | 0.868 | 0.514 | **0.936** | 0.815 | 0.855 |
+| v3 | **0.899** | 0.775 | 0.868 | **0.567** | 0.916 | **0.826** | **0.862** |
+
+v3 makes fewer false detections (higher precision) and draws tighter boxes
+(higher mAP50-95), which fits what the extra empty and herd photos teach.
+v2 misses fewer animals (higher recall). Overall mAP50 is a tie.
+
+**Against our goals** (fewer missed photos, better herd detection). The
+confidence cutoff is the minimum score a detection needs to count; 0.25 is
+Ultralytics' default.
+
+| Cutoff | Model | Animal photos with no detection (of 53) | Herd animals found (of 26) | Empty photos flagged (of 9) |
+|---|---|---|---|---|
+| 0.25 | v2 | **0** | **19** | 1 |
+| 0.25 | v3 | 6 | 18 | 0 |
+| 0.10 | v2 | **0** | **21** | 1 |
+| 0.10 | v3 | 1 | 20 | 0 |
+| 0.05 | v2 | **0** | **23** | 1 |
+| 0.05 | v3 | 0 | 20 | 2 |
+
+v3 gives lower confidence scores overall (likely from the extra empty
+photos), so at the default cutoff it skips whole photos that v2 catches.
+The 26 herd training photos did not improve herd detection. **v2 stays the
+better model for our goals.**
+
+## Comparing runs
+
+mAP50 is only comparable between runs that used the **same val set**. The v2
+val set holds out whole camera sites, which is harder (and a more honest test)
+than the v1 val set, so v1's higher number does not mean v1 is better.
+
+## Checklist for new runs
+
+1. Build each dataset into a new folder (e.g. `datasets/trailcam_v3`) so
+   `build_dataset.py` writes a new yaml (`datasets/trailcam_v3.yaml`), and
+   don't edit it after training. Run `args.yaml` files only record the yaml's
+   filename, not what it pointed to; the Colab notebook copies the yaml into
+   the run folder for that reason.
+2. Name the run after what's in it, e.g. `name=v3_herds_empties_n_1280`.
+3. If training in Colab, download the **whole** run folder, not just
+   `best.pt`.
+4. Add a row to the table above.

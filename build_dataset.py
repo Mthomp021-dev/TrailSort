@@ -1,5 +1,9 @@
+# Usage: python build_dataset.py EXPORT_JSON DATASET_FOLDER
+#   e.g. python build_dataset.py "Empty Photos.json" datasets/trailcam_v3
+# Also writes DATASET_FOLDER.yaml (e.g. datasets/trailcam_v3.yaml) for training.
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 from google.cloud import storage
@@ -25,7 +29,10 @@ def get_site(address):
 
 
 # Open the Label Studio export and load it into a list called tasks
-with open("export_v2.json") as f:
+export_file = sys.argv[1] if len(sys.argv) > 1 else "export_v2.json"
+dataset = Path(sys.argv[2] if len(sys.argv) > 2 else "datasets/trailcam_v2")
+
+with open(export_file) as f:
     tasks = json.load(f)
 
 # List of photos to keep
@@ -95,7 +102,6 @@ print(len(val_photos), "val photos")
 
 
 client = storage.Client.create_anonymous_client()   # our connection to Google Cloud
-dataset = Path("datasets/trailcam_v2")                # where the dataset will be built
 
 
 def save_group(group, split_name):
@@ -126,3 +132,11 @@ def save_group(group, split_name):
 # Build the full dataset
 save_group(train_photos, "train")
 save_group(val_photos, "val")
+
+
+# Write the data yaml that training uses, pointing at this dataset
+yaml_path = dataset.with_suffix(".yaml")
+yaml_lines = [f"path: {dataset.resolve()}", "train: images/train", "val: images/val", "names:"]
+yaml_lines += [f"  {i}: {name}" for i, name in enumerate(classes)]
+yaml_path.write_text("\n".join(yaml_lines) + "\n")
+print("wrote", yaml_path)
