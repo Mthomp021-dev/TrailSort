@@ -75,8 +75,64 @@ Ultralytics' default.
 
 v3 gives lower confidence scores overall (likely from the extra empty
 photos), so at the default cutoff it skips whole photos that v2 catches.
-The 26 herd training photos did not improve herd detection. **v2 stays the
+The 26 new herd photos (on top of ~185 already in v2; 211 of 701 v3
+training photos have 2+ animals) did not improve herd detection. **v2 stays the
 better model for our goals.**
+
+## Current choice: v2 at a 0.1 cutoff
+
+Use `runs/detect/trailcam_v2_1280/weights/best.pt` with `conf=0.1` when
+sorting. On the v3 val set it misses no animal photos, finds 21 of 26
+herd animals, and wrongly flags 1 of 9 empty photos.
+
+The cutoff (`conf`) is the minimum confidence score (0 to 1) a detection
+needs to count. Lower catches more animals but allows more false alarms.
+Our top goal is not missing photos, so we use a lower cutoff than the
+Ultralytics default of 0.25.
+
+## Error review (v3 val set)
+
+### Herd photos (v2 at 0.1)
+
+All 11 herd photos (2+ animals) in val had at least one animal detected, so
+no herd photo would be missed when sorting. v2 missed 5 of 26 animals, one
+each in 5 photos:
+
+| Photo | Missed | Box size (% of photo) | Overlap with another animal |
+|---|---|---|---|
+| S2A IMG_1070 (elk) | 1 elk | 1.4% | none |
+| S2C IMG_4299 (bear and cub) | the cub | 2.1% | none |
+| Migration IMG_0078 | 1 elk | 1.0% | 4% |
+| Migration IMG_0097 (mule deer) | 1 deer | 0.01% | none |
+| Migration IMG_0110 | 1 deer | 3.7% | 23% |
+
+4 of the 5 are small, distant animals; only IMG_0110 is an
+animals-overlapping miss. **Small, far-away animals are the remaining herd
+weakness, not overlap.**
+
+**To check:** the IMG_0097 box is only 0.01% of the photo (a few pixels), so
+it may be a labeling mistake. If so, v2 missed 4 of 25.
+
+### Close-up deer called a bear (S1 IMG_0543)
+
+The deer's face fills the frame. It is labeled deer in both `export_v2.json`
+and `exportV3.json` (the label never changed). The models are unsure and
+guess differently: v3 says bear (0.3), v2 says elk (0.35) or nothing. Few
+training photos are extreme close-ups, so the model has little to go on
+without a body shape. The photo is still flagged as having an animal, just
+with the wrong species.
+
+## Ideas for v4
+
+1. **Close-up photos:** label 20 to 30 deer, elk and bear photos where the
+   animal is right at the camera (face or partial body filling the frame).
+2. **Small, distant animals:** add photos with far-away animals, which is
+   where herd misses come from. Adding herds in general is not the fix
+   (211 of 701 training photos already have 2+ animals).
+3. **Try yolo26s** (bigger than yolo26n): better at small and overlapping
+   objects.
+4. Only needed if we want exact per-photo animal counts; for sorting, v2 at
+   0.1 already meets both goals.
 
 ## Comparing runs
 
