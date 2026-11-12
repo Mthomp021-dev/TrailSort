@@ -1,0 +1,3 @@
+ultralytics      # YOLO + PyTorch; also installs opencv-python, numpy, pillow
+pytesseract      # OCR for the info strip (also install the Tesseract program, see README)
+pytest           # runs the tests in tests/

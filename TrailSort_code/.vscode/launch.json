@@ -1,0 +1,34 @@
+{
+    // Run these from the Run and Debug panel (Ctrl+Shift+D) or press F5.
+    // Edit "args" to point at your model and photo folder.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "TrailCam: dry run (no files copied)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "args": ["--model", "best.pt", "--source", "sample_photos", "--dry-run"]
+        },
+        {
+            "name": "TrailCam: process and sort",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "args": ["--model", "best.pt", "--source", "sample_photos"]
+        },
+        {
+            "name": "TrailCam: verbose (shows OCR problems)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "args": ["--model", "best.pt", "--source", "sample_photos", "--dry-run", "--verbose"]
+        }
+    ]
+}
