@@ -4,3 +4,6 @@ output*/
 *.pt
 sample_photos/
 testset*/
+
+.venv/
+.vscode/
