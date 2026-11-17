@@ -54,7 +54,7 @@ def add_animal():
             break
 
     if category is None:
-        print("Unknown animal! Filename must contain bear, deer, coyote, mountain lion, or elk.")
+        print("Filename must contain bear, deer, coyote, mountain lion, or elk.")
         return None
 
 
@@ -82,7 +82,7 @@ def add_animal():
 def main():
     animal_data = []
 
-    print("Welcome to the Mammal Image Sorter!")
+    print("Sort your images, and save them!")
 
     while True:
         print("\n1. Add Animal Image")
