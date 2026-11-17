@@ -122,6 +122,34 @@ training photos are extreme close-ups, so the model has little to go on
 without a body shape. The photo is still flagged as having an animal, just
 with the wrong species.
 
+## Biggest open issues
+
+1. **Close-up photos:** animals right at the camera get the wrong species
+   (e.g. S1 IMG_0543, deer face called bear).
+2. **Unknown animals:** the model only knows elk, deer and bear, so anything
+   else is forced into one of them. On unseen photos v3 tagged a turkey as
+   deer and a person as elk. Goal: flag animals outside our three as
+   unknown.
+
+Cause of (2): `build_dataset.py` drops every photo containing any other
+label (`keep = False`), so 94 photos in `exportV3.json` were never trained
+on: human 38, coyote 10, squirrel 10, bird 10, turkey 9, bobcat 6,
+racoon 4, mountain lion 4, skunk 2, rabbit 1. The model never saw a person
+or a non-target animal, even as background.
+
+Options for (2):
+
+- **Keep those 94 photos as background**: drop only the non-target boxes.
+  Teaches "turkey/person is not elk/deer" without turkey boxes.
+- **"other" class** (or "human" + "other animal"): pools the rare
+  animals so there is enough data.
+- **Review folder**: auto-sort only confident detections (e.g. 0.4+), send
+  0.1 to 0.4 to a "check me" folder.
+- **Two-stage (recommended)**: [MegaDetector](https://github.com/agentmorris/MegaDetector)
+  finds any animal or person, then our model labels it elk/deer/bear if
+  confident, else "unknown animal". [SpeciesNet](https://github.com/google/cameratrapai)
+  can name the unknowns.
+
 ## Ideas for v4
 
 1. **Close-up photos:** label 20 to 30 deer, elk and bear photos where the
