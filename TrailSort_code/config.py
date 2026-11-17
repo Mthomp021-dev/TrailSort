@@ -1,8 +1,13 @@
-"""All settings in one place. main.py builds a Config from command-line arguments."""
+"""All settings in one place. main.py (command line) and gui.py (window) both build a Config."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp"}
+SORT_MODES = ("copy", "move")
+MULTI_MODES = ("primary", "all", "multiple")
+DATE_ORDERS = ("MDY", "DMY")
 
 
 @dataclass
@@ -42,3 +47,20 @@ class Config:
     @property
     def csv_path(self) -> Path:
         return self.output_dir / "detections.csv"
+
+    def problems(self) -> list[str]:
+        """Reasons this config can't be run. An empty list means it's good to go."""
+        errors = []
+        if not self.model_path.is_file():
+            errors.append(f"Model file not found: {self.model_path}")
+        if not self.source_dir.is_dir():
+            errors.append(f"Source folder not found: {self.source_dir}")
+        elif self.output_dir.resolve() == self.source_dir.resolve():
+            errors.append("Output folder must be different from the source folder")
+        if not 0 < self.threshold <= 1:
+            errors.append(f"Confidence threshold must be between 0 and 1 (got {self.threshold})")
+        if not 0 < self.stamp.crop_fraction < 1:
+            errors.append(f"Crop fraction must be between 0 and 1 (got {self.stamp.crop_fraction})")
+        if self.stamp.tesseract_cmd and not Path(self.stamp.tesseract_cmd).is_file():
+            errors.append(f"Tesseract program not found: {self.stamp.tesseract_cmd}")
+        return errors

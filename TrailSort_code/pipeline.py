@@ -5,10 +5,12 @@ import logging
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
+from threading import Event
+from typing import Callable
 
 import cv2
 
-from config import Config
+from config import IMAGE_EXTENSIONS, Config
 from csv_logger import CsvLogger
 from detector import AnimalDetector
 from records import TrailCamPhoto
@@ -16,8 +18,6 @@ from sorter import PhotoSorter
 from stamp_reader import StampReader
 
 log = logging.getLogger(__name__)
-
-IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp"}
 
 
 @dataclass
@@ -52,7 +52,14 @@ def find_images(folder: Path) -> list[Path]:
                   if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS)
 
 
-def process_folder(config: Config) -> RunSummary:
+def process_folder(config: Config,
+                   on_progress: Callable[[int, int], None] | None = None,
+                   stop: Event | None = None) -> RunSummary:
+    """Run every photo in config.source_dir through the pipeline.
+
+    on_progress(done, total) is called before each photo and once at the end; setting the `stop`
+    event ends the run after the current photo. Both are optional; the GUI uses them.
+    """
     paths = find_images(config.source_dir)
     log.info("Found %d photos in %s", len(paths), config.source_dir)
 
@@ -64,6 +71,11 @@ def process_folder(config: Config) -> RunSummary:
 
     with CsvLogger(config.csv_path) as csv_log:
         for n, path in enumerate(paths, start=1):
+            if stop is not None and stop.is_set():
+                log.warning("Stopped by user after %d of %d photos", n - 1, len(paths))
+                break
+            if on_progress is not None:
+                on_progress(n - 1, len(paths))
             image = cv2.imread(str(path))      # read once, shared by reader and detector
             if image is None:
                 log.warning("Could not open %s, skipping", path.name)
@@ -86,5 +98,8 @@ def process_folder(config: Config) -> RunSummary:
             when = photo.taken_at.strftime("%Y-%m-%d %H:%M") if photo.taken_at else "no date"
             temp = f"{photo.temperature_f}F" if photo.temperature_f is not None else "no temp"
             log.info("[%d/%d] %s (%s, %s): %s", n, len(paths), path.name, when, temp, found)
+        else:   # loop finished without being stopped
+            if on_progress is not None:
+                on_progress(len(paths), len(paths))
 
     return summary

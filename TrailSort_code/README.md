@@ -11,7 +11,8 @@ Runs a YOLO model over a folder of trail camera photos, then for each photo:
 
 | File | What it does |
 |---|---|
-| `main.py` | Command-line entry point. Start here. |
+| `main.py` | Entry point. Start here. Opens the GUI, or runs from the command line when given options. |
+| `gui.py` | `TrailSortApp`: the window (tkinter), runs the pipeline on a background thread |
 | `config.py` | All settings (`Config`, `StampSettings`) |
 | `records.py` | Data classes: `Detection`, `TrailCamPhoto` |
 | `detector.py` | `AnimalDetector`: YOLO model, annotated copies |
@@ -31,7 +32,7 @@ conda activate yolo
 cd path\to\trailcam
 python -m pip install -r requirements.txt
 ```
-## not currently oporating - TO DO
+## Not currently oporating - TO DO
 **Tesseract (for temperatures):** `pytesseract` is only a wrapper; the OCR program itself is
 a separate install. On Windows, use the installer from the UB Mannheim build of Tesseract.
 If it isn't on your PATH, pass its location: `--tesseract "C:\Program Files\Tesseract-OCR\tesseract.exe"`.
@@ -46,6 +47,23 @@ python -m pip install -r requirements.txt
 
 
 ## Running
+
+### With the window (GUI)
+
+```
+python main.py
+```
+
+Running it with no options opens the window. In the window you can:
+- browse for the model file, the photo folder and the output folder. "Pick a photo…" lets you choose any photo, and its folder becomes the photo folder.
+- set every option from the command line
+- click **Run** and watch progress and the log. **Stop** finishes the current photo and then stops.
+
+`python main.py --gui --model best_V3.pt --source testset_V3` opens the window with those fields already filled in.
+
+See [GUI.md](GUI.md) for full details on the window and how it works in the code.
+
+### From the command line
 most recent model best.pt is in the main branch of the forlder with main.py
 
 # Command Example 
