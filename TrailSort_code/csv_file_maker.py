@@ -5,9 +5,11 @@ import shutil
 csv_folder = "csv"
 image_folder = "animal_images"
 
-os.makedirs(folder, exist_ok=True)
+#when integrating, either redefine folder for clarity or put where the temporary location where the images are at.
+os.makedirs(folder, exist_ok=True) 
 os.makedirs(image_folder, exist_ok=True)
 
+#If you want to add towards animals sorted in future, add towards to the categories and then fix main: input/output below                                           
 categories = ["Bear", "Deer", "Elk", "Mountain Lion", "Coyote"]
 
 for category in categories:
