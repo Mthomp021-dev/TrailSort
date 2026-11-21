@@ -1,0 +1,7 @@
+path: /Users/laurenfreiler/Trail_Cam/datasets/trailcam_v4
+train: images/train
+val: images/val
+names:
+  0: elk
+  1: deer
+  2: bear

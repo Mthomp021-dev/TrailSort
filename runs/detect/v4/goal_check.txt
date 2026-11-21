@@ -1,0 +1,40 @@
+53 animal photos, 37 no-animal photos
+cut 0.5 v3: wrong tags on no-animal 11/37 (people/other animals 11/28), missed animal photos 9/53
+cut 0.5 v4: wrong tags on no-animal 3/37 (people/other animals 3/28), missed animal photos 7/53
+cut 0.25 v3: wrong tags on no-animal 17/37 (people/other animals 17/28), missed animal photos 6/53
+cut 0.25 v4: wrong tags on no-animal 6/37 (people/other animals 6/28), missed animal photos 4/53
+cut 0.1 v3: wrong tags on no-animal 21/37 (people/other animals 21/28), missed animal photos 1/53
+cut 0.1 v4: wrong tags on no-animal 8/37 (people/other animals 8/28), missed animal photos 2/53
+cut 0.05 v3: wrong tags on no-animal 24/37 (people/other animals 22/28), missed animal photos 0/53
+cut 0.05 v4: wrong tags on no-animal 9/37 (people/other animals 9/28), missed animal photos 1/53
+
+BestofBestSite1and2and3_20242025_S1_10JIMG_0295SkunkFeb14202 ['skunk'] v3: [] v4: []
+BestofBestSite1and2and3_20242025_S1_11JIMG_0296SkunkFeb14202 ['skunk'] v3: [] v4: []
+BestofBestSite1and2and3_20242025_S1_12JIMG_0411ManRedMar1202 ['human'] v3: [('elk', 0.3)] v4: []
+BestofBestSite1and2and3_20242025_S1_3IMG_0735FranBrianFeb132 ['human'] v3: [('bear', 0.16)] v4: []
+BestofBestSite1and2and3_20242025_S1_4DJIMG_0171FranFeb102024 ['human'] v3: [('bear', 0.58), ('elk', 0.28)] v4: [('bear', 0.71), ('bear', 0.11)]
+BestofBestSite1and2and3_20242025_S1_5EJIMG_0464RonMar72024.J ['human'] v3: [] v4: []
+BestofBestSite1and2and3_20242025_S1_7IMG_0702CoyoteJan252024 ['coyote'] v3: [('deer', 0.58)] v4: [('deer', 0.78)]
+BestofBestSite1and2and3_20242025_S1_8JIMG_0445CoyoteMar62024 ['coyote'] v3: [('elk', 0.51), ('elk', 0.31), ('deer', 0.29)] v4: [('deer', 0.38)]
+BestofBestSite1and2and3_20242025_S1_9JIMG_0366CoyoteFeb20202 ['coyote'] v3: [('deer', 0.32), ('deer', 0.17)] v4: [('deer', 0.84), ('deer', 0.34)]
+BestofBestSite1and2and3_20242025_S2A_10IMG_1412TurkeyApr1320 ['turkey'] v3: [('bear', 0.57), ('deer', 0.14), ('elk', 0.12)] v4: []
+BestofBestSite1and2and3_20242025_S2A_11IMG_1432TurkeyApr1320 ['turkey'] v3: [('deer', 0.16)] v4: []
+BestofBestSite1and2and3_20242025_S2A_12IMG_1054BobcatMar1720 ['bobcat'] v3: [] v4: []
+BestofBestSite1and2and3_20242025_S2A_13IMG_1056BobcatMar1720 ['bobcat'] v3: [] v4: []
+BestofBestSite1and2and3_20242025_S2A_14IMG_1057BobcatMar1720 ['bobcat'] v3: [] v4: []
+BestofBestSite1and2and3_20242025_S2A_15IMG_1292BocatMar18202 ['bobcat'] v3: [('bear', 0.48), ('elk', 0.1)] v4: [('deer', 0.14)]
+BestofBestSite1and2and3_20242025_S2A_16IMG_1293BobcatMar1820 ['bobcat'] v3: [('bear', 0.79)] v4: [('bear', 0.35)]
+BestofBestSite1and2and3_20242025_S2A_17_IMG_1295BobcatMar182 ['bobcat'] v3: [('bear', 0.52)] v4: []
+BestofBestSite1and2and3_20242025_S2A_1IMG_0954BrianMar102024 ['human'] v3: [('bear', 0.23), ('deer', 0.19), ('bear', 0.19)] v4: []
+BestofBestSite1and2and3_20242025_S2A_2IMG_0999FranMar102024. ['human'] v3: [('bear', 0.45)] v4: []
+BestofBestSite1and2and3_20242025_S2A_30IMG_1451BrianApr13202 ['human'] v3: [('bear', 0.56)] v4: []
+BestofBestSite1and2and3_20242025_S2A_7IMG_1382RaccoonApr7202 ['racoon'] v3: [] v4: []
+BestofBestSite1and2and3_20242025_S2A_8IMG_1396TurkeyApr13202 ['turkey'] v3: [('deer', 0.21), ('deer', 0.18), ('deer', 0.18), ('deer', 0.13)] v4: [('deer', 0.17), ('deer', 0.12)]
+BestofBestSite1and2and3_20242025_S2A_9IMG_1400TurkeyTomApr13 ['turkey'] v3: [('deer', 0.7)] v4: []
+MigrationSep16toOct32025_IMG_0033.JPG ['human'] v3: [('elk', 0.54), ('elk', 0.21)] v4: []
+MigrationSep16toOct32025_IMG_0158.JPG ['human'] v3: [('elk', 0.52), ('elk', 0.33)] v4: []
+MigrationSep16toOct32025_IMG_0160.JPG ['human'] v3: [('elk', 0.29)] v4: []
+MigrationSep16toOct32025_IMG_0162.JPG ['human'] v3: [('elk', 0.46)] v4: []
+MigrationSep16toOct32025_IMG_0188.JPG ['human'] v3: [('bear', 0.86)] v4: [('bear', 0.36)]
+
+[exited with code 0]

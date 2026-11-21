@@ -37,6 +37,8 @@ with open(export_file) as f:
 
 # List of photos to keep
 photos = []
+# Count of boxes for labels we don't detect (they become background)
+other_labels = Counter()
 
 # OUTER LOOP: go through every photo
 for task in tasks:
@@ -44,7 +46,6 @@ for task in tasks:
     annotation = task["annotations"][0]
 
     lines = []
-    keep = True
 
     # INNER LOOP: go through every box on this photo
     for box in annotation["result"]:
@@ -53,7 +54,9 @@ for task in tasks:
         label_fixes = {"Elk_2.0": "elk", "Deer_2.0": "deer"}
         species = label_fixes.get(species, species)
 
-        # Only keep boxes for elk, deer and bear
+        # Only keep boxes for elk, deer and bear. Other labels (human, turkey,
+        # coyote, ...) get no box, so the photo still trains the model that
+        # those are background, not elk/deer/bear.
         if species in classes:
             class_number = classes.index(species)
             value = box["value"]
@@ -67,13 +70,13 @@ for task in tasks:
             line = f"{class_number} {x_center} {y_center} {width} {height}"
             lines.append(line)
         else:
-            keep = False
+            other_labels[species] += 1
 
-    if keep:
-        photos.append((address, lines))
+    photos.append((address, lines))
 
 print(len(tasks), "photos in the export")
 print(len(photos), "photos kept")
+print("boxes left out as background:", dict(other_labels))
 
 
 # Count boxes for each site and species
