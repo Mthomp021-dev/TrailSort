@@ -1,0 +1,9 @@
+path: /content/datasets/trailcam_v5
+train: images/train
+val: images/val
+names:
+  0: elk
+  1: deer
+  2: bear
+  3: coyote
+  4: turkey

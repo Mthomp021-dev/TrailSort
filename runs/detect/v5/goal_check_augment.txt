@@ -1,0 +1,18 @@
+One photo per predict call (rectangular padding, like the app): v5 normal vs v5 with augment=True
+
+cutoff 0.5  v5: wrong elk/deer/bear tags 2/37, missed animal photos 8/53, coyote named 1/3 (coyote top guess 1), turkey named 3/4
+cutoff 0.5  v5aug: wrong elk/deer/bear tags 2/37, missed animal photos 4/53, coyote named 3/3 (coyote top guess 3), turkey named 3/4
+cutoff 0.25  v5: wrong elk/deer/bear tags 5/37, missed animal photos 3/53, coyote named 3/3 (coyote top guess 1), turkey named 3/4
+cutoff 0.25  v5aug: wrong elk/deer/bear tags 4/37, missed animal photos 1/53, coyote named 3/3 (coyote top guess 3), turkey named 4/4
+cutoff 0.1  v5: wrong elk/deer/bear tags 5/37, missed animal photos 2/53, coyote named 3/3 (coyote top guess 1), turkey named 4/4
+cutoff 0.1  v5aug: wrong elk/deer/bear tags 5/37, missed animal photos 0/53, coyote named 3/3 (coyote top guess 3), turkey named 4/4
+cutoff 0.05  v5: wrong elk/deer/bear tags 5/37, missed animal photos 2/53, coyote named 3/3 (coyote top guess 1), turkey named 4/4
+cutoff 0.05  v5aug: wrong elk/deer/bear tags 7/37, missed animal photos 0/53, coyote named 3/3 (coyote top guess 3), turkey named 4/4
+
+20242025_S1_7IMG_0702CoyoteJan252024.JPG  v5: [('deer', 0.73), ('coyote', 0.34)]  v5aug: [('coyote', 0.51), ('deer', 0.44)]
+20242025_S1_8JIMG_0445CoyoteMar62024.JPG  v5: [('coyote', 0.87)]  v5aug: [('coyote', 0.88)]
+0242025_S1_9JIMG_0366CoyoteFeb202024.JPG  v5: [('deer', 0.38), ('coyote', 0.27)]  v5aug: [('coyote', 0.85), ('deer', 0.53), ('elk', 0.23)]
+242025_S2A_10IMG_1412TurkeyApr132024.JPG  v5: [('turkey', 0.85)]  v5aug: [('turkey', 0.93)]
+242025_S2A_11IMG_1432TurkeyApr132024.JPG  v5: [('turkey', 0.6), ('turkey', 0.56)]  v5aug: [('turkey', 0.81), ('turkey', 0.48)]
+0242025_S2A_8IMG_1396TurkeyApr132024.JPG  v5: [('turkey', 0.24)]  v5aug: [('turkey', 0.43), ('turkey', 0.32), ('turkey', 0.16)]
+2025_S2A_9IMG_1400TurkeyTomApr132024.JPG  v5: [('turkey', 0.91)]  v5aug: [('turkey', 0.94)]

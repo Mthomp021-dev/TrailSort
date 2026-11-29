@@ -6,7 +6,9 @@ detection (Ultralytics) with 3 classes: elk, deer, bear.
 Folders: `exports/` (Label Studio exports), `notebooks/` (Colab training
 notebooks, saved with their output), `models/` (copies of `best.pt` to upload
 to Colab), `runs/detect/` (one folder per run), `datasets/` (built by
-`build_dataset.py`, not in git), `presentation/` (final deck).
+`build_dataset.py`, not in git), `presentation/` (final deck),
+`unknown_animals/` (unknown-animal test: `unknown_check.py` flags detections
+that don't look like their class, `unknown_report.py` scores the results).
 
 | Run folder (`runs/detect/`) | Version | Dataset | Base model | imgsz | Epochs | Batch | mAP50 (val) | Notes |
 |---|---|---|---|---|---|---|---|---|

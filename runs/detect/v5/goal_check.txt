@@ -1,0 +1,18 @@
+53 elk/deer/bear photos, 37 without (3 coyote, 4 turkey photos)
+
+cutoff 0.5  v4: wrong elk/deer/bear tags 3/37, missed animal photos 7/53, coyote named 0/3, turkey named 0/4
+cutoff 0.5  v5: wrong elk/deer/bear tags 2/37, missed animal photos 7/53, coyote named 3/3, turkey named 2/4
+cutoff 0.25  v4: wrong elk/deer/bear tags 6/37, missed animal photos 4/53, coyote named 0/3, turkey named 0/4
+cutoff 0.25  v5: wrong elk/deer/bear tags 5/37, missed animal photos 2/53, coyote named 3/3, turkey named 4/4
+cutoff 0.1  v4: wrong elk/deer/bear tags 8/37, missed animal photos 2/53, coyote named 0/3, turkey named 0/4
+cutoff 0.1  v5: wrong elk/deer/bear tags 6/37, missed animal photos 1/53, coyote named 3/3, turkey named 4/4
+cutoff 0.05  v4: wrong elk/deer/bear tags 9/37, missed animal photos 1/53, coyote named 0/3, turkey named 0/4
+cutoff 0.05  v5: wrong elk/deer/bear tags 8/37, missed animal photos 1/53, coyote named 3/3, turkey named 4/4
+
+and3_20242025_S1_7IMG_0702CoyoteJan252024.JPG  truth ['coyote']  v4: [('deer', 0.78)]  v5: [('coyote', 0.55), ('deer', 0.39)]
+and3_20242025_S1_8JIMG_0445CoyoteMar62024.JPG  truth ['coyote']  v4: [('deer', 0.38)]  v5: [('coyote', 0.72), ('deer', 0.3)]
+nd3_20242025_S1_9JIMG_0366CoyoteFeb202024.JPG  truth ['coyote']  v4: [('deer', 0.84), ('deer', 0.34)]  v5: [('coyote', 0.55)]
+d3_20242025_S2A_10IMG_1412TurkeyApr132024.JPG  truth ['turkey']  v4: []  v5: [('turkey', 0.86)]
+d3_20242025_S2A_11IMG_1432TurkeyApr132024.JPG  truth ['turkey']  v4: []  v5: [('turkey', 0.44), ('turkey', 0.34)]
+nd3_20242025_S2A_8IMG_1396TurkeyApr132024.JPG  truth ['turkey']  v4: [('deer', 0.17), ('deer', 0.12)]  v5: [('turkey', 0.3), ('turkey', 0.18)]
+_20242025_S2A_9IMG_1400TurkeyTomApr132024.JPG  truth ['turkey']  v4: []  v5: [('turkey', 0.92)]
