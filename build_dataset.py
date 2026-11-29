@@ -1,5 +1,8 @@
-# Usage: python build_dataset.py EXPORT_JSON DATASET_FOLDER
-#   e.g. python build_dataset.py "Empty Photos.json" datasets/trailcam_v3
+# Usage: python build_dataset.py EXPORT_JSON DATASET_FOLDER [CLASSES]
+#   e.g. python build_dataset.py exports/exportV3.json datasets/trailcam_v4
+#        python build_dataset.py exports/exportV5.json datasets/trailcam_v5 elk,deer,bear,coyote,turkey
+#        python build_dataset.py exports/exportV6.json datasets/trailcam_v6 "elk,deer,bear,coyote,turkey,bobcat,mountain lion"
+# CLASSES defaults to elk,deer,bear. Labels not in CLASSES become background.
 # Also writes DATASET_FOLDER.yaml (e.g. datasets/trailcam_v3.yaml) for training.
 import json
 import re
@@ -8,14 +11,22 @@ from collections import Counter
 from pathlib import Path
 from google.cloud import storage
 
-classes = ["elk", "deer", "bear"]
+classes = sys.argv[3].split(",") if len(sys.argv) > 3 else ["elk", "deer", "bear"]
 
 # Groups held out for validation: never used for training
-val_sites = ["MigrationSep16toOct32025", "S2A", "S2C", "S1"]
+#   lila_val: LILA photos from camera spots not used in lila_images (training)
+val_sites = ["MigrationSep16toOct32025", "S2A", "S2C", "S1", "lila_val"]
 
 
 # Find which site or folder a photo came from
 def get_site(address):
+    # LILA photos: lila_val anywhere in the path means val, otherwise train
+    # (their filenames could look like site codes, so check this first;
+    # some val folders were uploaded inside lila_images/)
+    top_folder = address.replace("gs://", "").split("/")[1]
+    if top_folder.startswith("lila"):
+        return "lila_val" if "/lila_val/" in address else "lila_images"
+
     # The filename is the part after the last "/"
     filename = address.split("/")[-1]
 
@@ -29,7 +40,7 @@ def get_site(address):
 
 
 # Open the Label Studio export and load it into a list called tasks
-export_file = sys.argv[1] if len(sys.argv) > 1 else "export_v2.json"
+export_file = sys.argv[1] if len(sys.argv) > 1 else "exports/export_v2.json"
 dataset = Path(sys.argv[2] if len(sys.argv) > 2 else "datasets/trailcam_v2")
 
 with open(export_file) as f:
@@ -54,9 +65,9 @@ for task in tasks:
         label_fixes = {"Elk_2.0": "elk", "Deer_2.0": "deer"}
         species = label_fixes.get(species, species)
 
-        # Only keep boxes for elk, deer and bear. Other labels (human, turkey,
-        # coyote, ...) get no box, so the photo still trains the model that
-        # those are background, not elk/deer/bear.
+        # Only keep boxes for our classes. Other labels (human, bobcat, ...)
+        # get no box, so the photo still trains the model that those are
+        # background, not one of our classes.
         if species in classes:
             class_number = classes.index(species)
             value = box["value"]

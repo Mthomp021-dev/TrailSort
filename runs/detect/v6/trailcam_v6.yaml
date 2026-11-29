@@ -1,0 +1,15 @@
+path: /Users/laurenfreiler/Trail_Cam/datasets/trailcam_v6
+train: images/train
+val: images/val
+names:
+  0: elk
+  1: deer
+  2: bear
+  3: coyote
+  4: turkey
+  5: bobcat
+  6: mountain lion
+  7: dog
+  8: fox
+  9: racoon
+  10: human

@@ -3,6 +3,11 @@
 One row per training run. Add a row every time you train. All runs are YOLO
 detection (Ultralytics) with 3 classes: elk, deer, bear.
 
+Folders: `exports/` (Label Studio exports), `notebooks/` (Colab training
+notebooks, saved with their output), `models/` (copies of `best.pt` to upload
+to Colab), `runs/detect/` (one folder per run), `datasets/` (built by
+`build_dataset.py`, not in git), `presentation/` (final deck).
+
 | Run folder (`runs/detect/`) | Version | Dataset | Base model | imgsz | Epochs | Batch | mAP50 (val) | Notes |
 |---|---|---|---|---|---|---|---|---|
 | `train-2` | early test | unknown (see below) | yolo26n.pt | 640 | 50 | 16 | 0.964 | Same settings as train-3. Trained before `datasets/trailcam` was last rebuilt, so the dataset can't be confirmed. Not comparable to v2. |
@@ -10,6 +15,8 @@ detection (Ultralytics) with 3 classes: elk, deer, bear.
 | `trailcam_v2_1280` | **v2** | `datasets/trailcam_v2` (669 train / 51 val, site split) | yolo26n.pt | 1280 | 100 | 8 | 0.894 | Built from `export_v2.json` by `build_dataset.py`. Val = held-out sites S1, S2A, S2C, MigrationSep16toOct32025. Only `weights/best.pt` and a few images were kept (no `results.csv`); the mAP50 comes from the commit message. |
 | `v3_herds_empties_n_1280` | **v3** | `datasets/trailcam_v3` (701 train / 62 val, site split) | yolo26n.pt | 1280 | 100 | 8 | 0.868 | Same settings as v2; only the data changed. **Adds herd photos and more empty photos** (see "What changed in v3" below). Trained in Colab with `train_v3_colab.ipynb` (saved with its output). On the same v3 val set, v2 also scores 0.868 mAP50, so it's a tie on mAP50; v3 is better on mAP50-95 (0.567 vs 0.514) and precision (0.899 vs 0.826), and v2 is better on recall (0.816 vs 0.775). See "v2 vs v3" below. |
 | `v4` | **v4** | `datasets/trailcam_v4` (767 train / 90 val, site split) | yolo26n.pt | 1280 | 100 | 8 | 0.876 | Same settings as v3; only the data changed. Built from `exportV3.json` with the new `build_dataset.py`, which keeps the 94 photos with people and other animals (human 48 boxes, turkey 12, bird 14, coyote 11, ...) as background instead of dropping them. Trained in Colab with `train_v4_colab.ipynb` (saved with its output; 3.25 hours). From Drive only `weights/best.pt`, `results.csv` and `results.png` were downloaded (no `train_batch` images); the val charts and `val_batch` images were re-made on the Mac with `yolo detect val` (mAP50 0.875, matching Colab). On the same v4 val set v3 scores 0.766. See "v3 vs v4" below. |
+| `v5` | **v5** | `datasets/trailcam_v5` (868 train / 90 val, site split) | yolo26n.pt | 1280 | 100 | 8 | 0.787 (5 classes) | Same settings as v4. **5 classes: elk, deer, bear, coyote, turkey.** Built from `exports/exportV5.json` = exportV3 + 99 LILA photos in the bucket's `lila_images/` folder (44 coyote, 88 turkey boxes; from NACTI, Caltech Camera Traps, Oregon Critters, Seattle(ish), Felidae, ENA24, California Small Animals) + 2 Castle photos. LILA photos are all in train; val is the same 90 photos as v4. Trained in Colab (browser) with `notebooks/train_v5_colab.ipynb` (3.66 hours; saved with output). Colab run name `v5_coyote_turkey_n_1280`; downloaded `best.pt`, `results.csv`, `goal_check.txt` and the yaml only. mAP50 is over 5 classes, so compare per class with v4 (see "v4 vs v5"). |
+| `v6` | **v6** | `datasets/trailcam_v6` (1344 train / 196 val, site split) | yolo26n.pt | 1280 | 100 | 8 | 0.727 (11 classes; best epoch 80: 0.741) | Same settings as v5. **11 classes: elk, deer, bear, coyote, turkey, bobcat, mountain lion, dog, fox, racoon, human.** Built from `exports/exportV6.json` (more LILA photos; `exports/exportV6_dropped.txt` lists 138 photos left out). Val adds LILA photos from camera spots not used in training (`lila_val/`), so it's 196 photos, not v5's 90: mAP50 is **not comparable** with v4/v5. Trained in Colab with `notebooks/train_v6_colab.ipynb`, run name `v6_11class_n_1280`. Kept in git: `best.pt`, `results.csv`, `goal_check.txt`, the yaml; `val_predictions/` and `photo_sheets/` are local only (590 MB). See "v5 vs v6". |
 
 Other folders in `runs/detect/` that are **not** training runs:
 
@@ -25,9 +32,11 @@ Other folders in `runs/detect/` that are **not** training runs:
 | `datasets/trailcam_v2` | `export_v2.json` | 669 | 51 | 10 train, 2 val | by camera site |
 | `datasets/trailcam_v3` | `exportV3.json` | 701 | 62 | 20 train, 9 val | by camera site (same val sites as v2) |
 | `datasets/trailcam_v4` | `exportV3.json` (new `build_dataset.py`) | 767 | 90 | 86 train, 37 val (28 of the val ones show people or other animals) | by camera site (same val sites as v2) |
+| `datasets/trailcam_v5` | `exports/exportV5.json`, classes `elk,deer,bear,coyote,turkey` | 868 | 90 | train: coyote 52 boxes, turkey 94; val: coyote 3, turkey 6 | by camera site (same val photos as v4) |
+| `datasets/trailcam_v6` | `exports/exportV6.json`, 11 classes (see v6 row) | 1344 | 196 | val: 90 v5 val photos + 106 LILA val photos | by camera site; LILA by camera spot (`lila_val/`) |
 
 Build any dataset with `python build_dataset.py EXPORT_JSON DATASET_FOLDER`,
-e.g. `python build_dataset.py exportV3.json datasets/trailcam_v3`. It also
+e.g. `python build_dataset.py exports/exportV3.json datasets/trailcam_v3`. It also
 writes the matching yaml (`datasets/trailcam_v3.yaml`).
 
 ### What changed in v3
@@ -107,20 +116,191 @@ run on the Mac CPU, because the Mac GPU mode (`mps`) gave wrong v3 results):
 | 0.05 | v4 | **9** | 1 |
 
 Keeping people and other animals as background worked: at 0.1, wrong tags
-drop from 21 to 8 of 37. v4 correctly ignores 13 of 15 people photos (v3: 3
-of 15), all skunks and the raccoon, 4 of 5 turkeys and 5 of 7 bobcats. v4
+drop from 21 to 8 of 37. v4 correctly ignores 10 of 12 people photos (v3: 1
+of 12), all skunks and the raccoon, 3 of 4 turkeys and 4 of 6 bobcats. v4
 misses one more animal photo than v3 at 0.1 and 0.05.
 
 What v4 still gets wrong at 0.1:
 
 - **Coyotes:** all 3 called deer, two with high confidence (0.78, 0.84). Only
   11 coyote boxes in training; coyotes look more like deer than people do.
-- People: 2 of 15 (bear 0.71, bear 0.36). Bobcats: 2 of 7 (deer 0.14, bear
-  0.35). Turkeys: 1 of 5 (deer 0.17).
+- People: 2 of 12 (bear 0.71, bear 0.36). Bobcats: 2 of 6 (deer 0.14, bear
+  0.35). Turkeys: 1 of 4 (deer 0.17).
 - Missed animal photos: Migration IMG_0109 (2 deer; v3 found one at 0.72, v4
   nothing) and S2A IMG_1088 (bull elk; v4 only 0.07).
 - **The close-up deer (S1 IMG_0543) got worse:** v4 says bear at 0.81 (v3: bear
   0.19). Close-ups are still unsolved and need more close-up training photos.
+
+## Two-stage test: MegaDetector + v4
+
+[MegaDetector v5a](https://github.com/agentmorris/MegaDetector) (`pip install
+megadetector`, version 10.0.28, MIT license) finds any animal, person or
+vehicle but doesn't name the species. Combined with v4:
+
+1. MegaDetector box, **person** (conf 0.2+): photo is **human**.
+2. MegaDetector box, **animal** (conf 0.2+): if a v4 box (conf 0.25+) overlaps
+   it (IoU 0.3+), use v4's species; otherwise **unknown animal**.
+3. Nothing from MegaDetector: **empty** (v4 boxes alone are ignored).
+
+On the same 90 v4 val photos:
+
+| Photos | v4 alone at 0.1 | MegaDetector + v4 |
+|---|---|---|
+| 53 with elk/deer/bear | 51 found, **2 missed** | 50 named, 3 sent to unknown, **0 missed** |
+| 12 with people | 10 ignored, 2 called bear | **12 sorted as human** |
+| 16 with other animals | 10 ignored, 6 called elk/deer/bear | **11 sorted as unknown animal**, 5 called elk/deer/bear |
+| 9 empty | 9 empty | 9 empty |
+
+The two-stage setup loses no animal photos and sends every person to "human".
+The 3 elk/deer/bear photos it sends to unknown are v4's 2 misses (Migration
+IMG_0109, S2A IMG_1088) plus S1 IMG_0441 (deer buck, v4 only 0.48 on the
+MegaDetector box).
+
+What it can't fix: v4 **confidently** naming the wrong species. All 3 coyotes
+are still called deer and 2 bobcats bear (S2A IMG_1293, IMG_1295), because
+MegaDetector correctly finds an animal and v4 is sure it's ours. Raising
+v4's cutoff doesn't help much: at 0.6 only 1 more is caught and 9 real
+elk/deer/bear go to unknown. The fix for those is coyote and bobcat
+training photos, or a species classifier such as
+[SpeciesNet](https://github.com/google/cameratrapai) for the second stage.
+
+MegaDetector at a 0.1 cutoff gives the same results, except it flags 1 empty
+photo as an unknown animal.
+
+## v4 vs v5
+
+Same 90 val photos (53 elk/deer/bear, 37 without; 3 coyote and 4 turkey
+photos among the 37). Per-class mAP50 from training's final validation:
+
+| Model | Elk | Deer | Bear | Coyote | Turkey |
+|---|---|---|---|---|---|
+| v4 | **0.922** | **0.812** | **0.894** | n/a | n/a |
+| v5 | 0.888 | 0.776 | 0.777 | 0.806 | 0.688 |
+
+Against our goals (`runs/detect/v5/goal_check.txt`):
+
+| Cutoff | Model | Wrong elk/deer/bear tags (of 37) | Missed animal photos (of 53) | Coyote named (of 3) | Turkey named (of 4) |
+|---|---|---|---|---|---|
+| 0.5 | v4 | 3 | 7 | 0 | 0 |
+| 0.5 | v5 | **2** | 7 | **3** | **2** |
+| 0.25 | v4 | 6 | 4 | 0 | 0 |
+| 0.25 | v5 | **5** | **2** | **3** | **4** |
+| 0.10 | v4 | 8 | 2 | 0 | 0 |
+| 0.10 | v5 | **6** | **1** | **3** | **4** |
+| 0.05 | v4 | 9 | 1 | 0 | 0 |
+| 0.05 | v5 | **8** | 1 | **3** | **4** |
+
+v5 names all 3 coyotes (0.55, 0.72, 0.55; v4 called all three deer) and all 4
+turkeys at 0.1 to 0.25, and is equal or better than v4 on both original goals
+at every cutoff. Cost: elk/deer/bear mAP50 dropped, most for bear (0.894 to
+0.777). With only 3 coyote and 4 turkey val photos, those results are a
+direction, not proof.
+
+**Correction: how photos are padded changes v5's coyote results.** The Colab
+goal check passed all 90 photos in one `predict` call. Because the photos
+have different sizes, YOLO pads each one to a 1280x1280 square. The TrailSort
+app calls the model one photo at a time, and then YOLO pads to a rectangle
+(e.g. 1280x736). Same pixels, different answers: S1 IMG_0702 is "coyote 0.55,
+deer 0.39" as a square but "deer 0.73, coyote 0.34" as a rectangle. Re-run
+one photo at a time, like the app (`runs/detect/v5/goal_check_single_photo.txt`):
+
+| Cutoff | Model | Wrong elk/deer/bear tags (of 37) | Missed animal photos (of 53) | Coyote named (of 3) | Coyote is the top guess | Turkey named (of 4) |
+|---|---|---|---|---|---|---|
+| 0.25 | v4 | 7 | **2** | 0 | 0 | 0 |
+| 0.25 | v5 | **5** | 3 | **3** | **1** | **3** |
+| 0.10 | v4 | 9 | 2 | 0 | 0 | 0 |
+| 0.10 | v5 | **5** | 2 | **3** | **1** | **4** |
+
+So, as the app runs it, v5 always draws a coyote box but only 1 of 3 coyotes
+gets coyote as its strongest guess (IMG_0445, 0.87); the other two are
+deer first. Turkeys and fewer wrong tags hold up. MegaDetector + v5 (same
+one-photo-at-a-time boxes, MegaDetector 0.2, v5 0.25, most confident
+overlapping v5 box) still calls 2 coyotes deer, because MegaDetector finds the
+animal but can't name it. v4's numbers barely change between the two ways.
+
+What v5 still gets wrong at 0.1 (square padding, Colab):
+
+- **Double boxes on coyotes:** 2 of 3 coyote photos also get a weaker deer box
+  on the same animal (0.39, 0.30). Gone at a 0.4 cutoff.
+- People: Migration IMG_0188 called bear 0.79 (v4: bear 0.36). Bobcats:
+  IMG_1295 bear 0.77, IMG_1292 coyote 0.70. A butterfly (S2C IMG_6766) elk 0.37.
+- Elk vs deer mix-ups on S1/S2A deer (e.g. S1 IMG_0720 deer called elk 0.80).
+- Missed: S1 IMG_0441 (deer buck). S2A IMG_1374 (bear) called deer.
+- **Close-up deer (S1 IMG_0543):** bear 0.25 (v4: bear 0.81), still wrong.
+
+## SpeciesNet test
+
+[SpeciesNet](https://github.com/google/cameratrapai) (`pip install speciesnet`,
+version 5.0.6, model 4.0.3a, Apache 2.0) runs MegaDetector and then names
+each animal box (~2,000 species), here with `--country USA`. Its names map
+to ours: elk / "cervus species" = elk, mule deer / white-tailed deer = deer,
+American black bear = bear. Any other species name is kept as that animal
+(coyote, bobcat, ...). When it only gives a vague answer ("animal",
+"mammal", "cervidae family"), v4 names the box instead (v4 conf 0.25+,
+IoU 0.3+), else unknown animal.
+
+Same 90 v4 val photos:
+
+| Photos | v4 alone at 0.1 | MegaDetector + v4 | SpeciesNet alone | **SpeciesNet + v4 for vague** |
+|---|---|---|---|---|
+| 53 elk/deer/bear: right species | 44 | 47 | 50 | **52** |
+| 53 elk/deer/bear: wrong species | 7 | 3 | 0 | 0 |
+| 53 elk/deer/bear: unknown/other | 0 | 3 | 3 | 1 |
+| 53 elk/deer/bear: missed | 2 | 0 | 0 | 0 |
+| 12 people: called elk/deer/bear | 2 | 0 | 0 | 0 |
+| 16 other animals: called elk/deer/bear | 7 | 5 | 0 | 0 |
+| 9 empty: flagged | 0 | 0 | 0 | 0 |
+
+SpeciesNet named all 3 coyotes, 6 bobcats, 4 turkeys, 2 skunks and the
+raccoon correctly (0.93 to 1.00), and all 12 people. It also got the
+close-up deer (S1 IMG_0543) right as mule deer (0.98), which v4 calls bear.
+Its one miss: S2A IMG_1380 (bear) called wild boar (0.79; black bear was
+its 2nd choice).
+
+Caveats: 90 photos is a small test (only 3 coyotes). The photo-level
+"right species" count doesn't check animal counts in herds. SpeciesNet is a
+bigger model than v4, so sorting is slower.
+
+## v5 vs v6
+
+Same 196 v6 val photos, one photo at a time (`runs/detect/v6/goal_check.txt`):
+
+| Cutoff | Model | Wrong elk/deer/bear tags (of 37) | Missed elk/deer/bear photos (of 53) |
+|---|---|---|---|
+| 0.5 | v5 | 2 | **8** |
+| 0.5 | v6 | **1** | 10 |
+| 0.25 | v5 | 5 | **3** |
+| 0.25 | v6 | **2** | 8 |
+| 0.1 | v5 | 5 | **2** |
+| 0.1 | v6 | **2** | 6 |
+
+Top guess right (conf 0.1+): elk 17/17, deer 15/24, bear 8/12 (v5: 11/12),
+coyote 12/22, turkey 19/23, bobcat 14/23, mountain lion 9/15, dog 8/15,
+fox 5/12, racoon 4/10, human 12/12.
+
+**Why bear dropped:** the bear training data is the same as v5 (82 boxes, 66
+photos), but only 1 of those 66 photos is night/IR, against 89% of racoon,
+76% of fox and 61% of bobcat photos. v6 loses only 4 hard bears: two
+night/IR blurs (S2A IMG_1374 called bobcat 0.60, IMG_1380 racoon 0.78) and
+two close-ups (S2C IMG_1475 elk 0.51, Migration IMG_0045 elk 0.20). v5
+only got IMG_1380 and IMG_0045 at 0.36 and 0.34 (bear was the default for
+dark fur with 5 classes) and also missed IMG_1374 (deer). Fix if retrained:
+night/IR bear photos and bear close-ups.
+
+## Two-stage: MegaDetector + v6
+
+`TrailSort_code/two_stage_detector.py` (branch `megadetector-two-stage`)
+runs MegaDetector v5a (0.2) and v6 (0.25): person = human, animal with an
+overlapping v6 box (IoU 0.3+) = v6's species, animal with no v6 box =
+`unknown_animal`, nothing = empty. In herds, unnamed animals get the species
+v6 found elsewhere in the same photo. Same constructor and `detect()` as
+`detector.py`, so the app can switch with one import.
+
+On the 196 v6 val photos: 134 right. All 11 photos with no labeled animal
+correct (9 empty, 2 skunks sent to unknown_animal), people 12/12, elk 17/17,
+deer 16/24, turkey 19/23, bobcat 13/23, coyote 12/22, bear 8/12, mountain
+lion 9/15, dog 8/15, fox 5/12, racoon 4/10. Remaining errors are v6 naming
+the wrong species, which MegaDetector can't fix.
 
 ## Earlier choice: v2 at a 0.1 cutoff
 
