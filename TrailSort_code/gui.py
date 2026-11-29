@@ -446,7 +446,11 @@ def run_gui(args: argparse.Namespace | None = None) -> int:
         args = parse_args(["--gui"])
     root = tk.Tk()
     root.title("TrailCam Sorter")
-    ttk.Style(root).theme_use("xpnative")
+    style = ttk.Style(root)
+    for theme in ("xpnative", "aqua", "clam"):   # Windows, macOS, fallback
+        if theme in style.theme_names():
+            style.theme_use(theme)
+            break
     root.minsize(760, 600)
     TrailSortApp(root, args)
     root.mainloop()
