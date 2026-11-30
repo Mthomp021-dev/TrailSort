@@ -95,7 +95,20 @@ class StampReader:
             return ""
 
     def _crop_strip(self, image: np.ndarray) -> np.ndarray:
+        """Cut out the info strip. Finds the solid dark bar most cameras print
+        the stamp on, so no grass or sky gets in (that confuses the OCR). Falls
+        back to the bottom `crop_fraction` of the photo if there's no dark bar."""
         height = image.shape[0]
+        search_top = int(height * 0.85)                  # the bar is always in the bottom 15%
+        gray = cv2.cvtColor(image[search_top:], cv2.COLOR_BGR2GRAY)
+        is_bar_row = (gray < 40).mean(axis=1) > 0.6      # row is mostly near-black
+        if is_bar_row[-3:].any():                        # bar must touch the bottom edge
+            last = len(is_bar_row) - 1 - int(np.argmax(is_bar_row[::-1]))
+            top = last
+            while top > 0 and is_bar_row[top - 1]:
+                top -= 1
+            if last - top >= 10:                         # ignore a few stray dark rows
+                return image[search_top + top:search_top + last + 1, :]
         top = int(height * (1 - self.settings.crop_fraction))
         return image[top:, :]
 
@@ -112,11 +125,15 @@ class StampReader:
     # ---------------------------------------------------------------- parsing
     @staticmethod
     def _parse_temperature(text: str) -> int | None:
+        temp = None
         if m := _TEMP_F.search(text):
-            return int(m.group(1))
-        if m := _TEMP_C.search(text):           # only Celsius on the stamp: convert
-            return round(int(m.group(1)) * 9 / 5 + 32)
-        return None
+            temp = int(m.group(1))
+        elif m := _TEMP_C.search(text):         # only Celsius on the stamp: convert
+            temp = round(int(m.group(1)) * 9 / 5 + 32)
+        # An icon read as a digit gives things like "813F" - drop impossible values.
+        if temp is not None and not -60 <= temp <= 140:
+            return None
+        return temp
 
     def _parse_datetime(self, text: str) -> datetime | None:
         date_match = _DATE.search(text)
