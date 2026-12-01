@@ -78,3 +78,41 @@ def test_folder_names_are_safe(tmp_path):
     photo = make_photo(tmp_path / "src", species=[("White-tailed Deer", 0.9)])
     placed = PhotoSorter(tmp_path / "sorted").sort(photo)
     assert placed[0].parent.name == "white-tailed_deer"
+
+
+def folder_names(placed):
+    return [p.parent.name for p in placed]
+
+
+def test_unsure_photo_goes_to_needs_review(tmp_path):
+    photo = make_photo(tmp_path / "src", species=[("bear", 0.3)])
+    placed = PhotoSorter(tmp_path / "sorted", threshold=0.5).sort(photo)
+    assert folder_names(placed) == ["needs_review"]
+
+
+def test_unsure_detection_does_not_add_a_species(tmp_path):
+    photo = make_photo(tmp_path / "src", species=[("elk", 0.9), ("deer", 0.2)])
+    placed = PhotoSorter(tmp_path / "sorted", multi_species="all", threshold=0.5).sort(photo)
+    assert folder_names(placed) == ["elk"]
+
+
+def test_night_photo_goes_to_needs_review(tmp_path):
+    photo = make_photo(tmp_path / "src", species=[("deer", 0.8)])
+    photo.infrared = True
+    sorter = PhotoSorter(tmp_path / "sorted", threshold=0.5, review_night=True)
+    assert sorter.review_reason(photo) == "night photo"
+    assert folder_names(sorter.sort(photo)) == ["needs_review"]
+
+
+def test_night_review_can_be_turned_off(tmp_path):
+    photo = make_photo(tmp_path / "src", species=[("deer", 0.8)])
+    photo.infrared = True
+    placed = PhotoSorter(tmp_path / "sorted", threshold=0.5, review_night=False).sort(photo)
+    assert folder_names(placed) == ["deer"]
+
+
+def test_empty_night_photo_is_still_no_detection(tmp_path):
+    photo = make_photo(tmp_path / "src")
+    photo.infrared = True
+    placed = PhotoSorter(tmp_path / "sorted", threshold=0.5, review_night=True).sort(photo)
+    assert folder_names(placed) == ["no_detection"]

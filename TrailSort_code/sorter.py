@@ -5,6 +5,12 @@ multi_species controls photos with more than one species:
   "all"      - put a copy in every species folder present
   "multiple" - file under a "multiple" folder
 Photos with no detections always go to "no_detection".
+
+Photos go to "needs_review" instead of a species folder when:
+  - no detection reaches `threshold` (the model saw something but isn't sure), or
+  - `review_night` is on and it's a black-and-white infrared photo with an
+    animal in it (the model mislabels these most often)
+Detections below `threshold` never decide a species folder.
 """
 from __future__ import annotations
 
@@ -13,7 +19,7 @@ import re
 import shutil
 from pathlib import Path
 
-from records import NO_DETECTION, TrailCamPhoto
+from records import NEEDS_REVIEW, NO_DETECTION, TrailCamPhoto
 
 log = logging.getLogger(__name__)
 
@@ -23,7 +29,8 @@ MULTI_MODES = {"primary", "all", "multiple"}
 
 class PhotoSorter:
     def __init__(self, sorted_dir: Path, mode: str = "copy",
-                 multi_species: str = "primary", dry_run: bool = False):
+                 multi_species: str = "primary", dry_run: bool = False,
+                 threshold: float = 0.0, review_night: bool = False):
         if mode not in SORT_MODES:
             raise ValueError(f"mode must be one of {SORT_MODES}")
         if multi_species not in MULTI_MODES:
@@ -32,6 +39,8 @@ class PhotoSorter:
         self.mode = mode
         self.multi_species = multi_species
         self.dry_run = dry_run
+        self.threshold = threshold
+        self.review_night = review_night
 
     def sort(self, photo: TrailCamPhoto) -> list[Path]:
         folders = self.destination_folders(photo)
@@ -64,10 +73,22 @@ class PhotoSorter:
         photo.sorted_paths = placed
         return placed
 
+    def review_reason(self, photo: TrailCamPhoto) -> str:
+        """Why the photo needs a person to check it, or "" if it can be sorted automatically."""
+        if not photo.detections:
+            return ""
+        if not photo.species_above(self.threshold):
+            return "low confidence"
+        if self.review_night and photo.infrared:
+            return "night photo"
+        return ""
+
     def destination_folders(self, photo: TrailCamPhoto) -> list[str]:
-        species = photo.species
-        if not species:
+        species = photo.species_above(self.threshold)
+        if not photo.detections:
             folders = [NO_DETECTION]
+        elif self.review_reason(photo):
+            folders = [NEEDS_REVIEW]
         elif self.multi_species == "primary" or len(species) == 1:
             folders = [species[0]]
         elif self.multi_species == "all":

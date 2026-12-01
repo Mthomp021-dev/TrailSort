@@ -25,7 +25,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--source", default=None, type=Path, help="Folder of trail camera photos (required without --gui)")
     p.add_argument("--output", default=Path("output"), type=Path,
                    help="Where annotated copies, sorted folders and the CSV go (default: output)")
-    p.add_argument("--thresh", default=0.5, type=float, help="Minimum confidence (default: 0.5)")
+    p.add_argument("--thresh", default=0.5, type=float,
+                   help="Confidence needed to sort a photo automatically (default: 0.5)")
+    p.add_argument("--review-min", default=0.1, type=float,
+                   help="Photos whose best guess is between this and --thresh go to needs_review "
+                        "(default: 0.1; set it equal to --thresh to turn this off)")
+    p.add_argument("--no-review-night", action="store_true",
+                   help="Sort night (infrared) photos like any other instead of sending them to needs_review")
     p.add_argument("--mode", default="copy", choices=SORT_MODES,
                    help="Copy photos into species folders (default) or move them")
     p.add_argument("--multi", default="primary", choices=MULTI_MODES,
@@ -55,6 +61,8 @@ def config_from_args(args: argparse.Namespace) -> Config:
         source_dir=args.source,
         output_dir=args.output,
         threshold=args.thresh,
+        review_threshold=args.review_min,
+        review_night=not args.no_review_night,
         sort_mode=args.mode,
         multi_species=args.multi,
         dry_run=args.dry_run,
@@ -91,7 +99,7 @@ def run_cli(args: argparse.Namespace) -> int:
         return 130
 
     print(summary.report())
-    print(f"CSV log: {config.csv_path.resolve()}")
+    print(f"CSV log: {(summary.csv_path or config.csv_path).resolve()}")
     return 0
 
 

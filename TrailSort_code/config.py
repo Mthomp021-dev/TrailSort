@@ -28,7 +28,9 @@ class Config:
     model_path: Path
     source_dir: Path
     output_dir: Path = Path("output")
-    threshold: float = 0.5
+    threshold: float = 0.5               # detections at or above this are sorted automatically
+    review_threshold: float = 0.1        # between this and `threshold` -> needs_review folder
+    review_night: bool = True            # infrared photos with an animal -> needs_review folder
     sort_mode: str = "copy"              # "copy" (safe) or "move"
     multi_species: str = "primary"       # "primary", "all", or "multiple" (see sorter.py)
     dry_run: bool = False                # sorter only reports what it would do
@@ -59,6 +61,8 @@ class Config:
             errors.append("Output folder must be different from the source folder")
         if not 0 < self.threshold <= 1:
             errors.append(f"Confidence threshold must be between 0 and 1 (got {self.threshold})")
+        if not 0 < self.review_threshold <= 1:
+            errors.append(f"Review threshold must be between 0 and 1 (got {self.review_threshold})")
         if not 0 < self.stamp.crop_fraction < 1:
             errors.append(f"Crop fraction must be between 0 and 1 (got {self.stamp.crop_fraction})")
         if self.stamp.tesseract_cmd and not Path(self.stamp.tesseract_cmd).is_file():

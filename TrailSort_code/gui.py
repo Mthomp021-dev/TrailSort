@@ -88,6 +88,8 @@ class TrailSortApp(ttk.Frame):
         self.source_var = tk.StringVar(value=str(initial.source) if initial.source else "")
         self.output_var = tk.StringVar(value=str(Path(initial.output).resolve()))
         self.thresh_var = tk.DoubleVar(value=initial.thresh)
+        self.review_var = tk.DoubleVar(value=getattr(initial, "review_min", 0.1))
+        self.review_night_var = tk.BooleanVar(value=not getattr(initial, "no_review_night", False))
         self.mode_var = tk.StringVar(value=initial.mode)
         self.multi_var = tk.StringVar(value=initial.multi)
         self.dry_run_var = tk.BooleanVar(value=initial.dry_run)
@@ -130,41 +132,47 @@ class TrailSortApp(ttk.Frame):
         sort.grid(row=1, column=0, sticky="nsew", pady=(8, 0), padx=(0, 4))
         sort.columnconfigure(1, weight=1)
 
-        ttk.Label(sort, text="Confidence:").grid(row=0, column=0, sticky="w")
-        thresh_label = ttk.Label(sort, width=5)
-        scale = ttk.Scale(sort, from_=0.05, to=1.0, variable=self.thresh_var,
-                          command=lambda v: thresh_label.config(text=f"{float(v):.2f}"))
-        scale.grid(row=0, column=1, sticky="ew", padx=4)
-        thresh_label.grid(row=0, column=2)
-        thresh_label.config(text=f"{self.thresh_var.get():.2f}")
-        self.inputs.append(scale)
+        for row, (label, var) in enumerate([("Auto-sort at:", self.thresh_var),
+                                            ("Review from:", self.review_var)]):
+            ttk.Label(sort, text=label).grid(row=row, column=0, sticky="w")
+            value_label = ttk.Label(sort, width=5, text=f"{var.get():.2f}")
+            scale = ttk.Scale(sort, from_=0.05, to=1.0, variable=var,
+                              command=lambda v, lbl=value_label: lbl.config(text=f"{float(v):.2f}"))
+            scale.grid(row=row, column=1, sticky="ew", padx=4)
+            value_label.grid(row=row, column=2)
+            self.inputs.append(scale)
+        ttk.Label(sort, text="guesses between these two go to needs_review",
+                  foreground="gray").grid(row=2, column=1, columnspan=2, sticky="w", padx=4)
 
-        ttk.Label(sort, text="Mode:").grid(row=1, column=0, sticky="w", pady=(6, 0))
+        ttk.Label(sort, text="Mode:").grid(row=3, column=0, sticky="w", pady=(6, 0))
         modes = ttk.Frame(sort)
-        modes.grid(row=1, column=1, columnspan=2, sticky="w", pady=(6, 0))
+        modes.grid(row=3, column=1, columnspan=2, sticky="w", pady=(6, 0))
         for mode in SORT_MODES:
             rb = ttk.Radiobutton(modes, text=mode.capitalize(), value=mode, variable=self.mode_var)
             rb.pack(side="left", padx=(0, 10))
             self.inputs.append(rb)
 
-        ttk.Label(sort, text="Several species:").grid(row=2, column=0, sticky="w", pady=(6, 0))
+        ttk.Label(sort, text="Several species:").grid(row=4, column=0, sticky="w", pady=(6, 0))
         multi = ttk.Combobox(sort, textvariable=self.multi_var, values=MULTI_MODES,
                              state="readonly", width=10)
-        multi.grid(row=2, column=1, sticky="w", padx=4, pady=(6, 0))
+        multi.grid(row=4, column=1, sticky="w", padx=4, pady=(6, 0))
         self.inputs.append(multi)
         multi_help = ttk.Label(sort, foreground="gray", wraplength=260)
-        multi_help.grid(row=3, column=1, columnspan=2, sticky="w", padx=4)
+        multi_help.grid(row=5, column=1, columnspan=2, sticky="w", padx=4)
         show_help = lambda *_: multi_help.config(text=MULTI_HELP.get(self.multi_var.get(), ""))
         self.multi_var.trace_add("write", show_help)
         show_help()
 
+        night = ttk.Checkbutton(sort, text="Send night (infrared) photos to needs_review",
+                                variable=self.review_night_var)
+        night.grid(row=6, column=0, columnspan=3, sticky="w", pady=(8, 0))
         dry = ttk.Checkbutton(sort, text="Dry run (show where photos would go, copy nothing)",
                               variable=self.dry_run_var)
-        dry.grid(row=4, column=0, columnspan=3, sticky="w", pady=(8, 0))
+        dry.grid(row=7, column=0, columnspan=3, sticky="w")
         verbose = ttk.Checkbutton(sort, text="Verbose log (extra debugging detail)",
                                   variable=self.verbose_var)
-        verbose.grid(row=5, column=0, columnspan=3, sticky="w")
-        self.inputs += [dry, verbose]
+        verbose.grid(row=8, column=0, columnspan=3, sticky="w")
+        self.inputs += [night, dry, verbose]
 
         # --- info strip OCR and CSV fields (right column)
         right = ttk.Frame(self)
@@ -314,6 +322,8 @@ class TrailSortApp(ttk.Frame):
             source=required_path(self.source_var, "photo folder"),
             output=required_path(self.output_var, "output folder"),
             thresh=round(self.thresh_var.get(), 2),
+            review_min=round(self.review_var.get(), 2),
+            no_review_night=not self.review_night_var.get(),
             mode=self.mode_var.get(),
             multi=self.multi_var.get(),
             dry_run=self.dry_run_var.get(),
@@ -363,7 +373,7 @@ class TrailSortApp(ttk.Frame):
             from pipeline import process_folder   # slow import (ultralytics), so done off the main thread
             summary = process_folder(config, stop=self.stop_event,
                                      on_progress=lambda done, total: self.events.put(("progress", done, total)))
-            report = f"{summary.report()}\nCSV log: {config.csv_path.resolve()}"
+            report = f"{summary.report()}\nCSV log: {(summary.csv_path or config.csv_path).resolve()}"
             self.events.put(("done", report))
         except Exception as e:   # show the error in the window rather than losing it
             logging.exception("Run failed")

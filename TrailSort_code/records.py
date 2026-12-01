@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 NO_DETECTION = "no_detection"
+NEEDS_REVIEW = "needs_review"
 
 
 @dataclass
@@ -33,6 +34,7 @@ class TrailCamPhoto:
     annotated_path: Path | None = None
     sorted_paths: list[Path] = field(default_factory=list)
     stamp_text: str = ""                 # raw OCR text, kept for debugging
+    infrared: bool = False               # black-and-white night photo (set by the pipeline)
 
     @property
     def filename(self) -> str:
@@ -45,9 +47,14 @@ class TrailCamPhoto:
     @property
     def species(self) -> list[str]:
         """Unique species in the photo, most confident first."""
+        return self.species_above(0.0)
+
+    def species_above(self, threshold: float) -> list[str]:
+        """Unique species with at least one detection at `threshold` or higher, most confident first."""
         best: dict[str, float] = {}
         for d in self.detections:
-            best[d.species] = max(best.get(d.species, 0.0), d.confidence)
+            if d.confidence >= threshold:
+                best[d.species] = max(best.get(d.species, 0.0), d.confidence)
         return sorted(best, key=best.get, reverse=True)
 
     @property
