@@ -14,8 +14,8 @@ def read_rows(path):
 def test_one_row_per_detection_and_empty_row(tmp_path):
     csv_path = tmp_path / "out" / "detections.csv"
     two_deer = TrailCamPhoto(Path("a.jpg"), datetime(2026, 10, 14, 5, 42), 45,
-                             [Detection("deer", 0.91, (1, 2, 3, 4)),
-                              Detection("deer", 0.72, (5, 6, 7, 8))])
+                             detections=[Detection("deer", 0.91, (1, 2, 3, 4)),
+                                         Detection("deer", 0.72, (5, 6, 7, 8))])
     empty = TrailCamPhoto(Path("b.jpg"))
 
     with CsvLogger(csv_path) as log:
