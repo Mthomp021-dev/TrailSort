@@ -40,4 +40,18 @@ results/
 - Photos containing people are excluded from outputs; only a count is logged.
 - GPS data is stripped from all exported files to protect sensitive species.
 - Only footage we own or have permission to use is used for development.
-- Accuracy claims are measured results only. The tool is not infallible. 
+- Accuracy claims are measured results only. The tool is not infallible.
+
+## Licensing
+This software is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). 
+
+Under this license, you may use, modify, and distribute this code, but modified versions must
+note what was changed, stay under AGPL-3.0, and make their source code available,
+including to users who interact with it over a network.
+This summary is not a substitute for the license text.
+
+See the [LICENSE](License) file for more details. 
+
+
+
+Copyright (C) 2026 Mindy Thompson, Lauren Freiler, Isaiah Hoffer
