@@ -50,7 +50,7 @@ note what was changed, stay under AGPL-3.0, and make their source code available
 including to users who interact with it over a network.
 This summary is not a substitute for the license text.
 
-See the [LICENSE](License) file for more details. 
+See the [LICENSE](LICENSE) file for more details. 
 
 
 
